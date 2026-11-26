@@ -18,6 +18,7 @@ export enum Permissions {
     canReadIpLogs = "canReadIpLogs",
     canViewClientErrors = "canViewClientErrors",
     canViewDeliveries = "canViewDeliveries",
+    canManageDdexPartners = "canManageDdexPartners",
     canViewGenreClusters = "canViewGenreClusters",
     canManageSubscriptionPricing = "canManageSubscriptionPricing",
 }
