@@ -1,0 +1,83 @@
+name: Publish to npm
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - package.json
+      - bun.lock
+
+jobs:
+  publish:
+    name: Build and publish @targoninc/lyda-shared
+    runs-on: docker
+    steps:
+      - name: Check out repository
+        uses: data.forgejo.org/actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ forgejo.token }}
+
+      - name: Install Bun
+        run: npm install --global bun@latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Build
+        run: bun run build
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Publish, commit version and tag
+        shell: bash
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${NODE_AUTH_TOKEN:-}" ]; then
+            echo "NPM_TOKEN is not configured for this repository." >&2
+            exit 1
+          fi
+
+          echo "//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}" > "$HOME/.npmrc"
+          npm config set access public
+
+          PACKAGE="@targoninc/lyda-shared"
+          VERSION=$(node -p "require('./package.json').version")
+
+          if npm view "$PACKAGE@$VERSION" version >/dev/null 2>&1; then
+            VERSION=$(npm version patch --no-git-tag-version | sed 's/^v//')
+            echo "Bumped to unpublished version $VERSION"
+          fi
+
+          if npm view "$PACKAGE@$VERSION" version >/dev/null 2>&1; then
+            echo "$PACKAGE@$VERSION already exists on npm; refusing to publish." >&2
+            exit 1
+          fi
+
+          npm publish --access public
+
+          git config user.email "action@lyda.app"
+          git config user.name "Lyda Release Bot"
+
+          if ! git diff --quiet -- package.json; then
+            git add package.json
+            git commit -m "$VERSION"
+          fi
+
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin main
+            git tag -f "v$VERSION" HEAD
+            if git push origin main && git push origin "v$VERSION" --force; then
+              exit 0
+            fi
+            sleep $((attempt * 5))
+          done
+
+          echo "Published $PACKAGE@$VERSION but could not push the version commit/tag." >&2
+          exit 1
