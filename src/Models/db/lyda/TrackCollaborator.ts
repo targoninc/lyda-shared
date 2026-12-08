@@ -11,6 +11,7 @@ export interface TrackCollaborator {
     type: number;
     approved: boolean;
     denied: boolean;
+    royalty_split?: number;
     created_at: Date;
     updated_at: Date;
 }
