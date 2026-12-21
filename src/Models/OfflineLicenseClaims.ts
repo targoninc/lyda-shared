@@ -7,6 +7,8 @@ export interface OfflineLicenseClaims {
     tid: number;
     q: OfflineDownloadQuality;
     v: number;
+    kv: number;
+    kid: string;
     iat: number;
     exp: number;
 }
