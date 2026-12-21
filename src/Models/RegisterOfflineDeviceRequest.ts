@@ -4,4 +4,5 @@ export interface RegisterOfflineDeviceRequest {
     id?: string;
     name: string;
     platform: OfflinePlatform;
+    publicKey: string;
 }
