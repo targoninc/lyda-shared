@@ -1,7 +1,7 @@
 {
   "name": "@targoninc/lyda-shared",
   "type": "module",
-  "version": "0.0.140",
+  "version": "0.0.141",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
@@ -35,4 +35,3 @@
     "typescript": "^5"
   }
 }
-
