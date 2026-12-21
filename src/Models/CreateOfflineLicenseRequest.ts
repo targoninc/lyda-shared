@@ -1,7 +1,7 @@
-import {OfflineDownloadQuality} from "../Enums/OfflineDownloadQuality.ts";
+import {StreamingQuality} from "../Enums/StreamingQuality.ts";
 
 export interface CreateOfflineLicenseRequest {
     deviceId: string;
     trackId: number;
-    quality?: OfflineDownloadQuality;
+    quality?: StreamingQuality;
 }
